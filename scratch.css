@@ -177,6 +177,32 @@ a:hover {
     color: #ffffff;
 }
 
+/* ---------- "view my stylesheet" button ---------- */
+.css-link {
+    text-align: center;
+    margin: 0 0 30px;
+}
+
+.css-btn {
+    display: inline-block;
+    background-color: #1F3B47;
+    color: #F3E6D6;
+    font-family: "Open Sans", Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.0625em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 14px 26px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(31, 59, 71, 0.3);
+}
+
+.css-btn:hover {
+    background-color: #C2603E;
+    color: #ffffff;
+}
+
 /* ---------- footer (div #4) ---------- */
 .footer {
     border-top: 1px solid #DCE3E3;
