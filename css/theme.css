@@ -1,0 +1,119 @@
+/* =========================================================
+   theme.css: recolors the Clean Blog theme to match the
+   Book Club web app (app.html). Loaded after styles.css.
+   ========================================================= */
+:root {
+    --bc-bg: #F2F5F4;      /* coastal off-white */
+    --bc-card: #FFFFFF;
+    --bc-ink: #1E2A30;
+    --bc-muted: #6E7B80;
+    --bc-line: #DCE3E3;
+    --bc-navy: #1F3B47;    /* deep teal-navy */
+    --bc-wood: #A68A6D;    /* driftwood */
+    --bc-rust: #C2603E;    /* terracotta */
+    --bc-rust-d: #A84F31;
+    --bc-sky-l: #E4EFF5;
+
+    --bs-primary: #C2603E;
+    --bs-primary-rgb: 194, 96, 62;
+    --bs-body-bg: #F2F5F4;
+    --bs-body-color: #1E2A30;
+    --bs-link-color: #1F3B47;
+    --bs-link-hover-color: #C2603E;
+    --bs-border-color: #DCE3E3;
+}
+
+body {
+    background-color: var(--bc-bg);
+    color: var(--bc-ink);
+}
+
+h1, h2, h3, h4, h5, h6,
+.section-heading {
+    color: var(--bc-navy);
+}
+
+a { color: var(--bc-navy); }
+a:hover { color: var(--bc-rust); }
+
+/* Article links get an underline so they stand out from text */
+main p a, article p a {
+    color: var(--bc-rust);
+    text-decoration: underline;
+}
+
+hr, .border-top { border-color: var(--bc-line) !important; }
+
+blockquote, .blockquote { color: var(--bc-muted); }
+
+.text-muted { color: var(--bc-muted) !important; }
+
+/* ---------- buttons ---------- */
+.btn-primary {
+    --bs-btn-bg: #C2603E;
+    --bs-btn-border-color: #C2603E;
+    --bs-btn-hover-bg: #A84F31;
+    --bs-btn-hover-border-color: #A84F31;
+    --bs-btn-active-bg: #A84F31;
+    --bs-btn-active-border-color: #A84F31;
+    --bs-btn-focus-shadow-rgb: 194, 96, 62;
+    --bs-btn-disabled-bg: #C2603E;
+    --bs-btn-disabled-border-color: #C2603E;
+    border-radius: 999px;
+}
+
+/* ---------- navbar ---------- */
+#mainNav {
+    background-color: var(--bc-bg);
+    border-bottom-color: var(--bc-line);
+}
+#mainNav .navbar-brand,
+#mainNav .navbar-nav > li.nav-item > a.nav-link,
+#mainNav .navbar-toggler {
+    color: var(--bc-navy);
+}
+#mainNav .navbar-brand {
+    font-family: Georgia, "Times New Roman", serif;
+}
+#mainNav .navbar-brand:hover,
+#mainNav .navbar-nav > li.nav-item > a.nav-link:hover {
+    color: var(--bc-rust);
+}
+
+@media (min-width: 992px) {
+    /* over the header photo: light text */
+    #mainNav { background-color: transparent; border-bottom-color: transparent; }
+    #mainNav .navbar-brand,
+    #mainNav .navbar-nav > li.nav-item > a.nav-link { color: #F3E6D6; }
+    #mainNav .navbar-brand:hover,
+    #mainNav .navbar-nav > li.nav-item > a.nav-link:hover { color: #ffffff; }
+
+    /* after scrolling: same frosted navy bar as the app's tab bar */
+    #mainNav.is-fixed {
+        background-color: rgba(31, 59, 71, 0.92);
+        border-bottom-color: transparent;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+    #mainNav.is-fixed .navbar-brand,
+    #mainNav.is-fixed .navbar-nav > li.nav-item > a { color: #F3E6D6; }
+    #mainNav.is-fixed .navbar-brand:hover,
+    #mainNav.is-fixed .navbar-nav > li.nav-item > a:hover { color: var(--bc-rust); }
+}
+
+/* ---------- page headers: navy tint over the photo ---------- */
+header.masthead:before {
+    background-color: var(--bc-navy);
+    opacity: 0.6;
+}
+header.masthead .site-heading h1,
+header.masthead .page-heading h1,
+header.masthead .post-heading h1 {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- footer ---------- */
+footer {
+    background-color: var(--bc-bg);
+}

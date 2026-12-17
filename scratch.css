@@ -1,68 +1,196 @@
+/* =========================================================
+   scratch.css: written from scratch (no Bootstrap)
+   Colors match my Book Club web app:
+   off-white #F2F5F4, ink #1E2A30, navy #1F3B47,
+   terracotta #C2603E, driftwood #A68A6D.
+   ========================================================= */
+
+/* ---------- whole page ---------- */
 body {
-    background-color: #f4efe6;
-    color: #2b2b2b;
-    font-family: Georgia, "Times New Roman", serif;
+    background-color: #F2F5F4;
+    color: #1E2A30;
+    font-family: "Lora", Georgia, "Times New Roman", serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
     margin: 0;
 }
 
+h1, h2 {
+    font-family: "Open Sans", Arial, sans-serif;
+    font-weight: 800;
+    color: #1F3B47;
+}
+
+h2 {
+    font-size: 1.6rem;
+    margin-top: 0;
+}
+
+a {
+    color: #C2603E;
+}
+
+a:hover {
+    color: #A84F31;
+}
+
+/* ---------- navigation bar (div #1) ---------- */
+.topnav {
+    position: sticky;          /* stays at the top while scrolling */
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 40px;
+    background-color: rgba(31, 59, 71, 0.95);
+    font-family: "Open Sans", Arial, sans-serif;
+}
+
+.topnav .brand {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #F3E6D6;
+    text-decoration: none;
+}
+
+.nav-links a {
+    margin-left: 22px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.0625em;
+    text-transform: uppercase;
+    color: #F3E6D6;
+    text-decoration: none;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #E58A65;
+}
+
+/* ---------- page header (div #2) ---------- */
+.hero {
+    background-color: #1F3B47;
+    background-image: linear-gradient(160deg, #1F3B47 0%, #2E6E8E 60%, #A9CBDD 140%);
+    color: #ffffff;
+    text-align: center;
+    padding: 90px 20px;
+    margin-bottom: 50px;
+}
+
+.hero h1 {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3.5rem;
+    margin: 0 0 10px;
+}
+
+.hero .subheading {
+    font-family: "Open Sans", Arial, sans-serif;
+    font-weight: 300;
+    font-size: 1.4rem;
+    color: #E4EFF5;
+}
+
+/* ---------- main content column (div #3) ---------- */
 .page {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 30px 20px;
+    max-width: 760px;
+    margin: 0 auto;            /* centers the column */
+    padding: 0 20px 40px;
+}
+
+.intro {
+    margin-bottom: 30px;
 }
 
 .banner {
+    display: block;
     width: 100%;
     height: auto;
-    border-radius: 8px;
+    border: 1px solid #DCE3E3;
+    border-radius: 18px;
     background-color: #ffffff;
 }
 
-.list-box {
-    background-color: #ffffff;
-    border-left: 6px solid #8a3b12;
-    padding: 10px 25px 20px;
-    margin: 30px 0;
-    border-radius: 6px;
+/* ---------- content cards ---------- */
+.list-box,
+.video-box,
+.tableau-box {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE3E3;
+    border-radius: 18px;
+    padding: 26px 28px;
+    margin: 26px 0;
 }
 
 .list-box ol > li {
-    font-weight: bold;
-    margin-top: 12px;
+    font-family: "Open Sans", Arial, sans-serif;
+    font-weight: 700;
+    color: #1F3B47;
+    margin-top: 14px;
+}
+
+.list-box ol > li::marker {
+    color: #C2603E;
 }
 
 .list-box ul li {
+    font-family: "Lora", Georgia, serif;
     font-weight: normal;
-}
-
-.tableau-box {
-    background-color: #ffffff;
-    padding: 10px 20px 20px;
-    margin: 30px 0;
-    border-radius: 6px;
-}
-
-.back-to-top {
-    text-align: center;
-    margin-top: 40px;
-}
-
-.back-to-top a {
-    display: inline-block;
-    background-color: #8a3b12;
-    color: #ffffff;
-    font-weight: bold;
-    text-decoration: none;
-    padding: 12px 24px;
-    border-radius: 999px;
-}
-
-.back-to-top a:hover {
-    background-color: #6b2c0c;
+    color: #1E2A30;
 }
 
 .video-box iframe {
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 8px;
+    border: 0;
+    border-radius: 12px;
+}
+
+/* ---------- back to top button (on-page anchor) ---------- */
+.back-to-top {
+    text-align: center;
+    margin: 50px 0 20px;
+}
+
+.back-to-top a {
+    display: inline-block;
+    background-color: #C2603E;
+    color: #ffffff;
+    font-family: "Open Sans", Arial, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 800;
+    letter-spacing: 0.0625em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 16px 28px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(194, 96, 62, 0.35);
+}
+
+.back-to-top a:hover {
+    background-color: #A84F31;
+    color: #ffffff;
+}
+
+/* ---------- footer (div #4) ---------- */
+.footer {
+    border-top: 1px solid #DCE3E3;
+    padding: 40px 20px;
+    text-align: center;
+    font-size: 0.875rem;
+    font-style: italic;
+    color: #6E7B80;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 700px) {
+    .topnav { padding: 14px 20px; }
+    .nav-links a { margin: 0 14px 0 0; }
+    .hero { padding: 60px 20px; }
+    .hero h1 { font-size: 2.5rem; }
 }

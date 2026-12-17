@@ -3,26 +3,38 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Samuel Warner - Scratch Page</title>
+    <title>Projects - Samuel Warner</title>
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <!-- Same Google fonts the rest of the site uses -->
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet" type="text/css">
+    <!-- My own stylesheet, written from scratch -->
     <link rel="stylesheet" href="scratch.css">
 </head>
-<body>
+<body id="top">
+
+    <!-- Navigation bar -->
+    <div class="topnav">
+        <a class="brand" href="index.html">Samuel Warner</a>
+        <div class="nav-links">
+            <a href="index.html">Résumé</a>
+            <a href="about.html">About</a>
+            <a href="post.html">Case Study</a>
+            <a href="contact.html">Contact</a>
+            <a href="scratch.html" class="active">Projects</a>
+            <a href="app.html">Web App</a>
+        </div>
+    </div>
+
+    <!-- Page header -->
+    <div class="hero">
+        <h1>Projects</h1>
+        <span class="subheading">Built from scratch by Samuel Warner</span>
+    </div>
 
     <div class="page">
 
-        <p class="links">
-            <a href="index.html">Résumé</a>
-            &nbsp;|&nbsp;
-            <a href="about.html">About</a>
-            &nbsp;|&nbsp;
-            <a href="post.html">Case Study</a>
-            &nbsp;|&nbsp;
-            <a href="contact.html">Contact</a>
-            &nbsp;|&nbsp;
-            <a href="app.html">Web App: Book Club &rarr;</a>
-        </p>
-
-        <h1 id="top">Samuel Warner</h1>
+        <p class="intro">This page was written from a blank HTML file with my own stylesheet. It has a summary of my résumé, a skate video I love, an interactive Tableau graph on private equity in Brazil, and a link to <a href="app.html">Book Club</a>, the web app I built with AI.</p>
 
         <!-- Image (not from the Bootstrap theme) -->
         <img class="banner" src="assets/img/download.png" alt="When should I plan my future? Start smart. Start now. Explore your career, internships, interests, and more!">
@@ -96,9 +108,14 @@
 
         <!-- On-page anchor -->
         <p class="back-to-top">
-            <a href="#top">You really push my buttons, back to the top</a>
+            <a href="#top">You really push my buttons, back to the top &uarr;</a>
         </p>
 
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Copyright &copy; Samuel Warner 2026
     </div>
 
 </body>

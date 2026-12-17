@@ -14,32 +14,16 @@
         <link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800" rel="stylesheet" type="text/css" />
         <!-- Core theme CSS (includes Bootstrap)-->
         <link href="css/styles.css" rel="stylesheet" />
+        <!-- Book Club color theme (overrides)-->
+        <link href="css/theme.css" rel="stylesheet" />
         <style>
-            /* Banner header (replaces the theme's dark masthead on this page) */
-            .banner-header {
-                padding-top: 57px; /* room for the navbar */
-                margin-bottom: 3rem;
-                border-bottom: 1px solid #dee2e6;
-            }
-            .banner-img { display: block; width: 100%; height: auto; }
-            .banner-heading { text-align: center; padding: 1.5rem 0 2rem; }
-            .banner-heading h1 { font-size: 3rem; margin-bottom: 0.5rem; }
-            .banner-heading .subheading { font-size: 1.25rem; font-weight: 300; color: #6c757d; }
-            @media (min-width: 992px) {
-                .banner-header { padding-top: 80px; }
-                .banner-heading h1 { font-size: 4rem; }
-                /* dark navbar text so it shows up on the white banner */
-                #mainNav .navbar-brand,
-                #mainNav .navbar-nav > li.nav-item > a.nav-link { color: #212529; }
-                #mainNav .navbar-brand:hover,
-                #mainNav .navbar-nav > li.nav-item > a.nav-link:hover { color: #0085A1; }
-            }
             .resume-section { margin-bottom: 3rem; }
             .resume-section > h2 {
                 font-size: 1.6rem;
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
-                border-bottom: 2px solid #212529;
+                color: #1F3B47;
+                border-bottom: 3px solid #C2603E;
                 padding-bottom: 0.4rem;
                 margin-bottom: 1.5rem;
             }
@@ -47,22 +31,28 @@
                 font-size: 1rem;
                 text-transform: uppercase;
                 letter-spacing: 0.08em;
-                color: #6c757d;
+                color: #A68A6D;
                 margin: 2rem 0 1rem;
             }
-            .resume-entry { margin-bottom: 1.75rem; }
-            .resume-entry h3 { font-size: 1.25rem; margin: 0; }
-            .resume-entry .org-note { font-weight: 400; color: #6c757d; font-size: 0.95rem; }
+            .resume-entry {
+                background: #FFFFFF;
+                border: 1px solid #DCE3E3;
+                border-radius: 18px;
+                padding: 1.1rem 1.3rem;
+                margin-bottom: 1rem;
+            }
+            .resume-entry h3 { font-size: 1.25rem; margin: 0; color: #1F3B47; }
+            .resume-entry .org-note { font-weight: 400; color: #6E7B80; font-size: 0.95rem; }
             .resume-meta {
                 display: flex;
                 justify-content: space-between;
                 flex-wrap: wrap;
                 font-style: italic;
-                color: #495057;
+                color: #6E7B80;
                 font-size: 1rem;
                 margin: 0.2rem 0 0.5rem;
             }
-            .resume-date { font-weight: 600; font-style: normal; color: #212529; white-space: nowrap; }
+            .resume-date { font-weight: 600; font-style: normal; color: #C2603E; white-space: nowrap; }
             .resume-entry ul { margin: 0; padding-left: 1.2rem; }
             .resume-entry li { font-size: 1.05rem; margin-bottom: 0.3rem; }
             .resume-entry p { margin: 0.25rem 0; font-size: 1.05rem; }
@@ -91,12 +81,11 @@
             </div>
         </nav>
         <!-- Page Header-->
-        <header class="banner-header">
-            <img class="banner-img" src="assets/img/download.png" alt="When should I plan my future? Start smart. Start now. Explore your career, internships, interests, and more!" />
-            <div class="container px-4 px-lg-5">
+        <header class="masthead" style="background-image: url('assets/img/bookshelf.png')">
+            <div class="container position-relative px-4 px-lg-5">
                 <div class="row gx-4 gx-lg-5 justify-content-center">
                     <div class="col-md-10 col-lg-8 col-xl-7">
-                        <div class="banner-heading">
+                        <div class="site-heading">
                             <h1>Samuel Warner</h1>
                             <span class="subheading">Pre-Business Student &middot; Brigham Young University</span>
                         </div>
