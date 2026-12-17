@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book Club</title>
+<!--
+  Book Club: a social reading app prototype
+  Built by Sam Warner in collaboration with AI.
+  Everything (HTML, CSS, JavaScript) lives in this one file.
+-->
+<style>
+:root{
+  --bg:#F2F5F4;        /* coastal off-white */
+  --card:#FFFFFF;
+  --ink:#1E2A30;
+  --muted:#6E7B80;
+  --line:#DCE3E3;
+  --navy:#1F3B47;      /* deep teal-navy */
+  --wood:#A68A6D;      /* driftwood */
+  --rust:#C2603E;      /* trail-sign terracotta */
+  --rust-d:#A84F31;
+  --sun:#E8B931;       /* warning-sign yellow */
+  --alert:#C8372D;     /* warning-sign red */
+  --sky:#A9CBDD;
+  --sky-l:#E4EFF5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(160deg,#A9CBDD 0%,#DCE6E6 50%,#E9E2D6 100%);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;color:var(--ink);-webkit-font-smoothing:antialiased}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:46px;position:relative;overflow:hidden;
+  box-shadow:0 30px 80px rgba(31,59,71,.35),0 0 0 10px #10222a}
+@media (max-width:500px){body{display:block}.phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:14px;font-weight:600;position:relative;z-index:5}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ---------- main tab view ---------- */
+#view{position:absolute;top:44px;left:0;right:0;bottom:0;overflow-y:auto;padding:4px 18px 130px;scrollbar-width:none}
+#view::-webkit-scrollbar,.page::-webkit-scrollbar,.carousel::-webkit-scrollbar{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+h1.logo{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--navy)}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+.sub{color:var(--muted);font-size:12.5px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.mt6{margin-top:6px}.mt8{margin-top:8px}.mt12{margin-top:12px}
+.cam{width:40px;height:40px;border-radius:50%;background:var(--rust);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(194,96,62,.35)}
+.cam:active{transform:scale(.92)}
+.icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--navy)}
+.icon:active{background:var(--sky-l)}
+.pill-btn{display:inline-flex;align-items:center;gap:6px;background:var(--rust);color:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:600}
+.pill-btn svg{width:16px;height:16px}
+.pill-btn.sm{padding:7px 12px;font-size:12.5px}
+.pill-btn.ghost{background:var(--sky-l);color:var(--navy)}
+.pill-btn[disabled]{background:var(--line);color:var(--muted);cursor:default}
+.link{color:var(--rust);font-weight:600;font-size:13.5px}
+.card{background:var(--card);border-radius:18px;border:1px solid var(--line)}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
+.bar>div{height:100%;background:var(--rust);border-radius:4px;transition:width .35s ease}
+.empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px}
+
+/* ---------- covers & avatars ---------- */
+.cover{border-radius:6px;display:flex;align-items:flex-end;padding:6px;color:#fff;font-weight:700;line-height:1.1;
+  box-shadow:inset 4px 0 0 rgba(0,0,0,.15),0 3px 8px rgba(0,0,0,.15);overflow:hidden;flex-shrink:0;font-family:Georgia,serif;background-size:cover;background-position:center}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;border:2px solid var(--bg)}
+.stack{display:flex}
+.stack .av{margin-left:-8px}
+.stack .av:first-child{margin-left:0}
+.stack .more{background:var(--line);color:var(--ink)}
+
+/* ---------- feed ---------- */
+.post{background:var(--card);border-radius:20px;border:1px solid var(--line);margin-bottom:16px;overflow:hidden}
+.post-h{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.post-h b{display:block;font-size:14px}
+.tag{color:var(--rust);font-weight:600}
+.shot{position:relative;aspect-ratio:4/5;background:var(--sky-l)}
+.shot>img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .selfie{position:absolute;top:12px;left:12px;width:30%;height:auto;aspect-ratio:4/5;border-radius:14px;border:3px solid #fff;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.post-b{padding:12px 14px 14px}
+.post-b p{font-size:14px;margin-top:6px;line-height:1.4}
+.bookline{font-size:13px;font-weight:600;color:var(--navy)}
+.like{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.like.on{color:var(--rust)}
+.like.on svg{fill:var(--rust)}
+
+/* ---------- library ---------- */
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--muted)}
+.search input{border:none;outline:none;background:none;flex:1;font-size:15px;color:var(--ink)}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:14px 0}
+.seg button{flex:1;padding:7px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.bk{display:flex;gap:12px;align-items:center;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;cursor:pointer}
+.bk b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk .pct{font-size:12px;font-weight:700;color:var(--navy)}
+.sect{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 8px}
+.heart{color:var(--muted)}
+.heart.on{color:var(--rust)}
+.heart.on svg{fill:var(--rust)}
+.added{font-size:12.5px;font-weight:600;color:var(--muted);padding:7px 4px}
+
+/* ---------- pages & modals ---------- */
+.page{position:absolute;inset:0;background:var(--bg);z-index:20;overflow-y:auto;transform:translateX(100%);transition:transform .28s cubic-bezier(.22,.61,.36,1);padding-top:44px}
+.page.in{transform:none}
+.page.col{display:flex;flex-direction:column;overflow:hidden}
+.pagebar{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;min-height:50px;gap:8px}
+.pad{padding:6px 18px 40px}
+.modal{position:absolute;inset:0;z-index:40;display:flex;align-items:flex-end}
+.modal .scrim{position:absolute;inset:0;background:rgba(16,34,42,.45);opacity:0;transition:opacity .25s}
+.modal .sheet{position:relative;width:100%;max-height:86%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px 30px;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+.modal.in .scrim{opacity:1}
+.modal.in .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{margin-bottom:12px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;outline:none}
+.inp:focus{border-color:var(--sky)}
+textarea.inp{resize:none;min-height:80px}
+.sel-row{display:flex;gap:8px}
+.sel-row select{flex:1}
+.btns{display:flex;gap:10px;margin-top:8px}
+.btns>*{flex:1;justify-content:center;padding:12px}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--rust)}
+.pick-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick-row .box{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff}
+.pick-row.on .box{background:var(--rust);border-color:var(--rust)}
+.pick-row .box svg{width:14px;height:14px}
+.choice{display:flex;align-items:center;gap:12px;padding:10px;border:2px solid transparent;border-radius:14px;background:var(--card);margin-bottom:8px;cursor:pointer}
+.choice.on{border-color:var(--rust)}
+
+/* ---------- posting ---------- */
+.viewfinder{margin:8px 18px;aspect-ratio:3/4;border-radius:26px;background:#10222a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;position:relative;overflow:hidden}
+.viewfinder .step{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.7}
+.viewfinder h2{font-size:22px}
+.viewfinder .thumb{position:absolute;top:14px;left:14px;width:70px;aspect-ratio:4/5;border-radius:10px;object-fit:cover;border:2px solid #fff}
+.shutter{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.2);margin-top:10px}
+.shutter:active{background:#fff}
+.textbtn{color:#fff;opacity:.8;font-size:13.5px;text-decoration:underline}
+.bubble{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:var(--sky-l);color:var(--navy);font-size:13px;font-weight:600;margin:0 6px 8px 0}
+.bubble.on{background:var(--navy);color:#fff}
+.bubble svg{width:15px;height:15px}
+
+/* ---------- book club ---------- */
+.club-card{display:flex;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;cursor:pointer}
+.club-card b{font-size:15px;display:block}
+.title-btn{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;color:var(--navy);max-width:200px}
+.title-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-btn svg{width:16px;height:16px}
+.club-info{display:flex;gap:10px;align-items:center;padding:4px 18px 8px}
+.club-info>div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.club-info b{display:block;font-size:13px;margin-top:2px}
+.ghost-sm{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--navy);background:var(--sky-l);border-radius:14px;padding:8px 12px}
+.carousel{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;padding:0 22px;scrollbar-width:none}
+.chap{scroll-snap-align:center;margin-bottom:18px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;transform-origin:center;transition:transform .2s ease-out,opacity .2s ease-out;box-shadow:0 6px 18px rgba(31,59,71,.08)}
+.chap.done{border-color:var(--sky)}
+.chap b{font-size:16px}
+.done-tag{display:inline-flex;align-items:center;gap:4px;color:var(--navy);font-weight:700;font-size:13px}
+.done-tag svg{width:16px;height:16px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gallery figure{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:11.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.locked{text-align:center;padding:30px 16px;color:var(--muted)}
+.locked .lk{width:56px;height:56px;border-radius:50%;background:#F7E3E1;color:var(--alert);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.mem{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.mem b{display:block;font-size:14.5px}
+
+/* ---------- chat ---------- */
+.msgs{flex:1;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:75%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.35}
+.msg.them{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.composer{display:flex;gap:8px;padding:10px 14px 26px;border-top:1px solid var(--line);background:var(--bg)}
+.composer .inp{border-radius:999px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--rust);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ---------- profile ---------- */
+.prof-h{display:flex;align-items:center;gap:12px;margin:10px 0 12px}
+.streak{display:flex;align-items:center;gap:3px;background:#FCF3D7;color:#8A6A0A;padding:6px 10px;border-radius:999px;font-size:14px}
+.streak svg{fill:var(--sun);stroke:#C99A12}
+.bio{font-size:14.5px;line-height:1.45;margin-bottom:12px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:18px;color:var(--navy)}
+.favs{display:grid;gap:8px}
+.fav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fav b,.fav i{display:block;font-size:14px;margin-top:3px}
+.sec{margin:20px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid img,.grid .tile{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+.ph{position:relative}
+.ph .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center}
+.ph .x svg{width:12px;height:12px}
+.tile{border:2px dashed var(--wood);color:var(--wood);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:600;gap:4px}
+
+/* ---------- floating glass nav ---------- */
+#nav{position:absolute;left:14px;right:14px;bottom:22px;height:66px;border-radius:33px;z-index:10;
+  background:rgba(31,59,71,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  display:flex;padding:5px;box-shadow:0 10px 30px rgba(16,34,42,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--wood);font-size:11px;font-weight:600;position:relative;z-index:1;transition:color .25s}
+#nav button.on{color:#F3E6D6}
+#navpill{position:absolute;top:5px;bottom:5px;width:calc((100% - 10px)/4);left:5px;border-radius:28px;background:rgba(255,255,255,.16);
+  transition:transform .38s cubic-bezier(.3,1.35,.5,1)}
+
+/* ---------- auth ---------- */
+#auth{position:absolute;inset:0;z-index:60;background:linear-gradient(180deg,#A9CBDD 0%,#E4EFF5 45%,var(--bg) 100%);display:flex;flex-direction:column;justify-content:center;padding:30px;transition:opacity .35s,transform .35s}
+#auth.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#auth .logo{font-size:42px;text-align:center}
+#auth .tag-line{text-align:center;color:var(--navy);margin:8px 0 30px;font-size:15px}
+#auth .pill-btn{width:100%;justify-content:center;padding:14px;font-size:15.5px;margin-top:6px}
+#auth .switch{text-align:center;margin-top:16px;font-size:14px;color:var(--muted)}
+
+/* ---------- toast ---------- */
+#toast{position:absolute;left:50%;top:56px;transform:translate(-50%,-30px);opacity:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:80;transition:all .3s;white-space:nowrap;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- link back to the rest of the site ---------- */
+#site-back{position:fixed;top:16px;left:16px;z-index:100;background:var(--navy);color:#fff;text-decoration:none;
+  padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(16,34,42,.3)}
+#site-back:hover{background:var(--rust)}
+@media (max-width:500px){#site-back{top:8px;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:12px}}
+</style>
+</head>
+<body>
+<a id="site-back" href="scratch.html">&larr; Back to Projects</a>
+<div class="phone" id="phone">
+  <div class="status"><span id="clock">9:41</span><span>&#9679;&#9679;&#9679; &#8776; &#9646;</span></div>
+  <main id="view"></main>
+  <nav id="nav">
+    <div id="navpill"></div>
+    <button data-t="library" onclick="setTab('library')"></button>
+    <button data-t="feed" onclick="setTab('feed')"></button>
+    <button data-t="clubs" onclick="setTab('clubs')"></button>
+    <button data-t="profile" onclick="setTab('profile')"></button>
+  </nav>
+  <div id="auth"></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+/* =========================================================
+   ICONS (simple inline SVGs)
+   ========================================================= */
+const I = {
+  library:'<svg viewBox="0 0 24 24"><path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14"/><path d="M9 19V7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v12"/><path d="m15 6.5 3-.8a1 1 0 0 1 1.2.7l3 11.6"/><path d="M3 19h19"/></svg>',
+  feed:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  clubs:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>',
+  profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  camera:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.2C1.6 7.4 4 4.5 7 4.5c2 0 3.6 1.2 5 3 1.4-1.8 3-3 5-3 3 0 5.4 2.9 4.2 6.3C19.5 15.4 12 20 12 20z"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.5-2.2-5.5-3.6-7.6-.6 1.8-1.6 2.9-2.9 3.4.4-3.4-1-6.6-3.8-9-.3 3.6-2.2 5.6-3.7 7.6C3.9 11.2 5 13.6 5 15.2 5 19.2 8 22 12 22z"/></svg>',
+  msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5 5.5 16A8 8 0 1 1 21 12z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  photo:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></svg>',
+  send:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>'
+};
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = d => MON[d.getMonth()] + ' ' + d.getDate();
+const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return fmt(d); };
+const isoIn = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+const fmtDate = iso => { if (!iso) return 'Not set'; const [y,m,d] = iso.split('-').map(Number); return MON[m-1] + ' ' + d; };
+const range = n => Array.from({length:n}, (_, i) => i + 1);
+let uid = 100;
+const nextId = () => ++uid;
+
+function toast(text){
+  const t = $('#toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* Draws a fake photo so the app works without a camera */
+function makePhoto(c1, c2, kind, label){
+  const cv = document.createElement('canvas'); cv.width = 600; cv.height = 750;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 600, 750); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  x.fillStyle = g; x.fillRect(0, 0, 600, 750);
+  if (kind === 'book'){
+    x.save(); x.translate(300, 420); x.rotate(-0.08);
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(-210, -115, 420, 270);
+    x.fillStyle = '#FBF7EE';
+    for (const s of [-1, 1]){
+      x.beginPath(); x.moveTo(200*s, -130); x.quadraticCurveTo(100*s, -150, 0, -120);
+      x.lineTo(0, 130); x.quadraticCurveTo(100*s, 100, 200*s, 120); x.closePath(); x.fill();
+    }
+    x.strokeStyle = 'rgba(30,42,48,.22)'; x.lineWidth = 3;
+    for (let i = 0; i < 8; i++){
+      const y = -90 + i*26;
+      x.beginPath(); x.moveTo(-175, y); x.lineTo(-25, y+4); x.stroke();
+      x.beginPath(); x.moveTo(25, y+4); x.lineTo(175, y); x.stroke();
+    }
+    x.restore();
+  } else {
+    x.fillStyle = 'rgba(255,255,255,.85)';
+    x.beginPath(); x.arc(300, 310, 115, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.ellipse(300, 720, 240, 230, 0, Math.PI, 0); x.fill();
+  }
+  if (label){ x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '600 34px -apple-system,Segoe UI,sans-serif'; x.fillText(label, 36, 70); }
+  return cv.toDataURL('image/jpeg', .8);
+}
+const PALETTES = [['#A9CBDD','#1F3B47'],['#E9C7A5','#C2603E'],['#F3E6D6','#A68A6D'],['#CFE3D4','#4E7A66'],['#F6D98B','#C2603E'],['#D9D2E9','#5B5B8A']];
+const samplePhoto = kind => { const p = PALETTES[Math.floor(Math.random()*PALETTES.length)]; return makePhoto(p[0], p[1], kind); };
+
+/* Opens the phone camera (or a file picker on a computer) */
+function pickPhoto(facing, cb){
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', facing);
+  i.onchange = () => {
+    const f = i.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f);
+  };
+  i.click();
+}
+
+/* =========================================================
+   DATA (all in memory)
+   ========================================================= */
+const S = {
+  tab:'feed',
+  libQuery:'', libMode:'shelf', results:[], searching:false,
+  streakBumped:false,
+  user:{ name:'Sam Warner', handle:'samwarner', bio:'Finance student, skater, and slow but steady reader. Trying to finish 20 books this year.',
+         favBook:'Shoe Dog', quote:'Let everyone else call your idea crazy. Just keep going.', photos:[], streak:12 },
+  friends:[
+    {id:'maya', name:'Maya Chen',   color:'#4E7A66'},
+    {id:'jake', name:'Jake Ortiz',  color:'#1F3B47'},
+    {id:'lena', name:'Lena Park',   color:'#5B5B8A'},
+    {id:'tyler',name:'Tyler Brooks',color:'#A68A6D'},
+    {id:'ava',  name:'Ava Kim',     color:'#2E6E8E'},
+    {id:'noah', name:'Noah Reyes',  color:'#8A5A44'},
+    {id:'zoe',  name:'Zoe Alvarez', color:'#B5838D'}
+  ],
+  books:[
+    {id:1, title:'Shoe Dog', author:'Phil Knight', chapters:18, color:'#C2603E', shelf:true, wish:false, read:[1,2,3,4,5]},
+    {id:2, title:'Atomic Habits', author:'James Clear', chapters:20, color:'#1F3B47', shelf:true, wish:false, read:range(12)},
+    {id:3, title:'The Great Gatsby', author:'F. Scott Fitzgerald', chapters:9, color:'#2E6E8E', shelf:true, wish:false, read:[1,2,3]},
+    {id:4, title:'Project Hail Mary', author:'Andy Weir', chapters:30, color:'#C99A12', shelf:true, wish:false, read:[1,2,3]},
+    {id:5, title:'The Psychology of Money', author:'Morgan Housel', chapters:20, color:'#4E7A66', shelf:false, wish:true, read:[]}
+  ],
+  clubs:[], posts:[], chats:{}
+};
+const book = id => S.books.find(b => b.id === id);
+const club = id => S.clubs.find(c => c.id === id);
+const person = id => id === 'me' ? {id:'me', name:S.user.name, color:'#C2603E'} : S.friends.find(f => f.id === id);
+
+function seed(){
+  S.clubs = [
+    {id:1, name:'Shoe Dog Club', bookId:1, members:['me','maya','jake','lena'], finish:isoIn(24),
+     goal:{unit:'Chapters', count:1, freq:'Daily'},
+     reads:{1:['maya','jake','lena','me'], 2:['maya','jake','me'], 3:['maya','me'], 4:['maya','me'], 5:['me']},
+     dates:{1:daysAgo(5), 2:daysAgo(4), 3:daysAgo(3), 4:daysAgo(2), 5:daysAgo(1)},
+     photos:[{by:'maya', ch:3, img:makePhoto('#E9C7A5','#C2603E','book')},{by:'jake', ch:2, img:makePhoto('#A9CBDD','#1F3B47','book')},{by:'lena', ch:1, img:makePhoto('#D9D2E9','#5B5B8A','face')}]},
+    {id:2, name:'Classics Crew', bookId:3, members:['me','ava','noah'], finish:isoIn(40),
+     goal:{unit:'Chapters', count:2, freq:'Weekly'},
+     reads:{1:['ava','noah','me'], 2:['ava','me'], 3:['me']},
+     dates:{1:daysAgo(14), 2:daysAgo(8), 3:daysAgo(2)},
+     photos:[{by:'ava', ch:2, img:makePhoto('#CFE3D4','#4E7A66','book')}]}
+  ];
+  S.posts = [
+    {id:nextId(), by:'maya', time:'12m ago', back:makePhoto('#E9C7A5','#C2603E','book'), selfie:makePhoto('#F3E6D6','#A68A6D','face'),
+     caption:'Phil Knight selling running shoes out of his trunk is peak hustle.', bookId:1, chapters:[3], clubId:1, likes:8, liked:false},
+    {id:nextId(), by:'jake', time:'1h ago', back:makePhoto('#A9CBDD','#1F3B47','book'), selfie:makePhoto('#CFE3D4','#4E7A66','face'),
+     caption:'1% better every day. Habit stacking starts tomorrow.', bookId:2, chapters:[6,7], clubId:null, likes:14, liked:true},
+    {id:nextId(), by:'lena', time:'3h ago', back:makePhoto('#F6D98B','#C2603E','book'), selfie:makePhoto('#D9D2E9','#5B5B8A','face'),
+     caption:'Rocky is my favorite character in anything ever.', bookId:4, chapters:[12], clubId:null, likes:21, liked:false}
+  ];
+  S.user.photos = [makePhoto('#A9CBDD','#1F3B47','book'), makePhoto('#F3E6D6','#A68A6D','book'), makePhoto('#E9C7A5','#C2603E','face')];
+  S.chats = { maya:[{from:'maya', text:'Did you get to the part with Bowerman yet?'}] };
+}
+
+/* =========================================================
+   SMALL UI PIECES
+   ========================================================= */
+function avatar(id, size = 32){
+  const p = person(id) || {name:'?', color:'#999'};
+  const ini = p.name.split(' ').map(w => w[0]).join('').slice(0,2);
+  return `<div class="av" style="width:${size}px;height:${size}px;background:${p.color};font-size:${Math.round(size*.38)}px">${esc(ini)}</div>`;
+}
+function stack(ids, size = 24, max = 4){
+  const shown = ids.slice(0, max).map(id => avatar(id, size)).join('');
+  const more = ids.length > max ? `<div class="av more" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">+${ids.length-max}</div>` : '';
+  return `<div class="stack">${shown}${more}</div>`;
+}
+function cover(b, w = 48){
+  const h = Math.round(w * 1.5);
+  if (b.coverUrl) return `<div class="cover" style="width:${w}px;height:${h}px;background-image:url('${b.coverUrl}')"></div>`;
+  return `<div class="cover" style="width:${w}px;height:${h}px;background:${b.color};font-size:${Math.max(8, Math.round(w/6))}px">${esc(b.title)}</div>`;
+}
+const pct = b => Math.round(b.read.length / b.chapters * 100);
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const TABS = [['library','Library'],['feed','Feed'],['clubs','Book Club'],['profile','Profile']];
+function buildNav(){
+  document.querySelectorAll('#nav button').forEach((btn, i) => { btn.innerHTML = I[TABS[i][0]] + `<span>${TABS[i][1]}</span>`; });
+}
+function setTab(t){
+  S.tab = t; render(); $('#view').scrollTop = 0;
+}
+function render(){
+  const v = $('#view');
+  if (S.tab === 'feed') v.innerHTML = renderFeed();
+  if (S.tab === 'library'){ v.innerHTML = renderLibrary(); }
+  if (S.tab === 'clubs') v.innerHTML = renderClubs();
+  if (S.tab === 'profile') v.innerHTML = renderProfile();
+  const idx = TABS.findIndex(t => t[0] === S.tab);
+  $('#navpill').style.transform = `translateX(${idx * 100}%)`;
+  document.querySelectorAll('#nav button').forEach((b, i) => b.classList.toggle('on', i === idx));
+}
+
+/* Pages slide in from the right; modals slide up from the bottom */
+function openPage(id, html, cls = ''){
+  let el = document.getElementById(id);
+  if (!el){
+    el = document.createElement('div'); el.id = id; el.className = 'page ' + cls;
+    $('#phone').insertBefore(el, $('#auth'));
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  }
+  el.innerHTML = html; return el;
+}
+function closePage(id){
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.remove('in'); setTimeout(() => el.remove(), 300);
+}
+function openModal(id, html){
+  let el = document.getElementById(id);
+  if (!el){
+    el = document.createElement('div'); el.id = id; el.className = 'modal';
+    el.innerHTML = `<div class="scrim" onclick="closeModal('${id}')"></div><div class="sheet"></div>`;
+    $('#phone').insertBefore(el, $('#auth'));
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  }
+  el.querySelector('.sheet').innerHTML = '<div class="grab"></div>' + html; return el;
+}
+function closeModal(id){
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.remove('in'); setTimeout(() => el.remove(), 300);
+}
+
+/* =========================================================
+   FEED
+   ========================================================= */
+function renderFeed(){
+  return `<div class="top"><h1 class="logo">Book Club</h1><button class="cam" onclick="startPost()" aria-label="New post">${I.camera}</button></div>` +
+    (S.posts.length ? S.posts.map(postCard).join('') : `<div class="empty">No posts yet. Tap the camera to share what you're reading.</div>`);
+}
+function postCard(p){
+  const u = person(p.by), b = book(p.bookId), c = p.clubId && club(p.clubId);
+  const ch = p.chapters && p.chapters.length ? ' · Ch ' + p.chapters.join(', ') : '';
+  return `<article class="post">
+    <div class="post-h">${avatar(p.by, 36)}<div class="grow"><b>${esc(u.name)}</b>
+      <span class="sub">${esc(p.time)}${c ? ` · <span class="tag">${esc(c.name)}</span>` : ''}</span></div></div>
+    <div class="shot"><img src="${p.back}" alt="">${p.selfie ? `<img class="selfie" src="${p.selfie}" alt="" onclick="swapShot(this)" title="Tap to swap">` : ''}</div>
+    <div class="post-b"><div class="row between"><div class="bookline">${b ? esc(b.title) : ''}${ch}</div>
+      <button class="like ${p.liked ? 'on' : ''}" onclick="like(${p.id})">${I.heart}<span>${p.likes}</span></button></div>
+      ${p.caption ? `<p>${esc(p.caption)}</p>` : ''}</div>
+  </article>`;
+}
+function swapShot(img){
+  const main = img.parentElement.querySelector('img:not(.selfie)');
+  [main.src, img.src] = [img.src, main.src];
+}
+function like(id){
+  const p = S.posts.find(x => x.id === id);
+  p.liked = !p.liked; p.likes += p.liked ? 1 : -1; render();
+}
+
+/* =========================================================
+   LIBRARY
+   ========================================================= */
+function renderLibrary(){
+  return `<div class="top"><h1>Library</h1><button class="cam" onclick="startPost()" aria-label="New post">${I.camera}</button></div>
+    <div class="search">${I.search}<input id="libq" placeholder="Search any book" value="${esc(S.libQuery)}" oninput="libSearch(this.value)" autocomplete="off">
+    ${S.libQuery ? `<button onclick="libSearch('');$('#libq').value=''">${I.x}</button>` : ''}</div>
+    <div id="libbody">${libBody()}</div>`;
+}
+function libBody(){
+  const q = S.libQuery.trim().toLowerCase();
+  if (q){
+    const mine = S.books.filter(b => (b.shelf || b.wish) && (b.title + ' ' + b.author).toLowerCase().includes(q));
+    let h = mine.length ? `<div class="sect">In your library</div>` + mine.map(shelfRow).join('') : '';
+    h += `<div class="sect">Add a new book</div>`;
+    if (S.searching && !S.results.length) h += `<div class="empty">Searching...</div>`;
+    else if (!S.results.length) h += `<div class="empty">No books found.</div>`;
+    else h += S.results.map(resultRow).join('');
+    return h;
+  }
+  const list = S.books.filter(b => S.libMode === 'shelf' ? b.shelf : b.wish);
+  return `<div class="seg"><button class="${S.libMode==='shelf'?'on':''}" onclick="S.libMode='shelf';$('#libbody').innerHTML=libBody()">Shelf</button>
+    <button class="${S.libMode==='wish'?'on':''}" onclick="S.libMode='wish';$('#libbody').innerHTML=libBody()">Wishlist</button></div>` +
+    (list.length ? list.map(S.libMode === 'shelf' ? shelfRow : wishRow).join('')
+      : `<div class="empty">${S.libMode === 'shelf' ? 'Your shelf is empty. Search for a book to add it.' : 'Tap the heart on any search result to save it here.'}</div>`);
+}
+function shelfRow(b){
+  if (!b.shelf) return wishRow(b);
+  return `<div class="bk" onclick="openBook(${b.id})">${cover(b, 44)}<div class="grow"><b>${esc(b.title)}</b><span class="sub">${esc(b.author)}</span>
+    <div class="row mt6"><div class="bar grow" style="margin:0"><div style="width:${pct(b)}%"></div></div><span class="pct">${pct(b)}%</span></div></div></div>`;
+}
+function wishRow(b){
+  return `<div class="bk">${cover(b, 44)}<div class="grow"><b>${esc(b.title)}</b><span class="sub">${esc(b.author)}</span></div>
+    <button class="heart on" onclick="event.stopPropagation();toggleWish(${b.id})">${I.heart}</button>
+    <button class="pill-btn sm" onclick="event.stopPropagation();wishToShelf(${b.id})">Add to shelf</button></div>`;
+}
+function resultRow(r, i){
+  const have = S.books.find(b => b.title.toLowerCase() === r.title.toLowerCase());
+  const onShelf = have && have.shelf, wished = have && have.wish;
+  return `<div class="bk">${cover({title:r.title, color:r.color, coverUrl:r.coverUrl}, 44)}<div class="grow"><b>${esc(r.title)}</b><span class="sub">${esc(r.author)}</span></div>
+    ${onShelf ? '' : `<button class="heart ${wished ? 'on' : ''}" onclick="wishResult(${i})">${I.heart}</button>`}
+    ${onShelf ? `<span class="added">Added ${I.check}</span>` : `<button class="pill-btn sm" onclick="addResult(${i})">Add</button>`}</div>`;
+}
+const FALLBACK = [
+  ['Atomic Habits','James Clear'],['The Psychology of Money','Morgan Housel'],['Shoe Dog','Phil Knight'],['Project Hail Mary','Andy Weir'],
+  ['The Hobbit','J.R.R. Tolkien'],['Dune','Frank Herbert'],['Educated','Tara Westover'],['The Alchemist','Paulo Coelho'],
+  ['Never Split the Difference','Chris Voss'],['The Intelligent Investor','Benjamin Graham'],['Barbarians at the Gate','Bryan Burrough'],
+  ['Where the Crawdads Sing','Delia Owens'],['The Midnight Library','Matt Haig'],['Mistborn','Brandon Sanderson'],['The Way of Kings','Brandon Sanderson'],
+  ['Zero to One','Peter Thiel'],['Thinking, Fast and Slow','Daniel Kahneman'],['1984','George Orwell'],['To Kill a Mockingbird','Harper Lee']
+];
+const COLORS = ['#C2603E','#1F3B47','#2E6E8E','#4E7A66','#A68A6D','#5B5B8A','#8A5A44','#C99A12'];
+let searchTimer;
+function libSearch(v){
+  S.libQuery = v;
+  const q = v.trim().toLowerCase();
+  S.results = q ? FALLBACK.filter(([t, a]) => (t + ' ' + a).toLowerCase().includes(q))
+    .map(([t, a], i) => ({title:t, author:a, chapters:20, color:COLORS[i % COLORS.length]})) : [];
+  S.searching = !!q;
+  $('#libbody').innerHTML = libBody();
+  clearTimeout(searchTimer);
+  if (!q) return;
+  searchTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,cover_i,number_of_pages_median`);
+      const data = await res.json();
+      if (S.libQuery.trim().toLowerCase() !== q) return;
+      const live = (data.docs || []).map((d, i) => ({
+        title:d.title, author:(d.author_name || ['Unknown'])[0],
+        chapters:Math.min(40, Math.max(8, Math.round((d.number_of_pages_median || 300) / 20))),
+        color:COLORS[i % COLORS.length], coverUrl:d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null
+      }));
+      if (live.length) S.results = live;
+    } catch (e) { /* offline: keep the built-in list */ }
+    S.searching = false;
+    if (S.tab === 'library' && $('#libbody')) $('#libbody').innerHTML = libBody();
+  }, 350);
+}
+function findOrCreate(r){
+  let b = S.books.find(x => x.title.toLowerCase() === r.title.toLowerCase());
+  if (!b){ b = {id:nextId(), title:r.title, author:r.author, chapters:r.chapters, color:r.color, coverUrl:r.coverUrl, shelf:false, wish:false, read:[]}; S.books.push(b); }
+  return b;
+}
+function addResult(i){ const b = findOrCreate(S.results[i]); b.shelf = true; b.wish = false; toast(`Added ${b.title} to your shelf`); $('#libbody').innerHTML = libBody(); }
+function wishResult(i){ const b = findOrCreate(S.results[i]); b.wish = !b.wish; toast(b.wish ? 'Saved to wishlist' : 'Removed from wishlist'); $('#libbody').innerHTML = libBody(); }
+function toggleWish(id){ const b = book(id); b.wish = !b.wish; $('#libbody').innerHTML = libBody(); }
+function wishToShelf(id){ const b = book(id); b.wish = false; b.shelf = true; toast(`Moved ${b.title} to your shelf`); $('#libbody').innerHTML = libBody(); }
+
+/* Book detail with a chapter checklist */
+function openBook(id){ openPage('pg-book', bookPage(id)); }
+function bookPage(id){
+  const b = book(id);
+  return `<div class="pagebar"><button class="icon" onclick="closePage('pg-book');render()">${I.back}</button><b>Book</b><span style="width:38px"></span></div>
+    <div class="pad"><div class="row" style="gap:16px;align-items:flex-start">${cover(b, 100)}<div class="grow">
+      <h2>${esc(b.title)}</h2><span class="sub">${esc(b.author)}</span>
+      <div class="bar"><div style="width:${pct(b)}%"></div></div>
+      <p class="sub mt6">${b.read.length} of ${b.chapters} chapters · ${pct(b)}%</p>
+      <button class="pill-btn sm mt12" onclick="startPost(${b.id})">${I.camera} Post progress</button></div></div>
+    <h3 class="sec">Chapters</h3>
+    ${range(b.chapters).map(n => `<label class="chk"><input type="checkbox" ${b.read.includes(n) ? 'checked' : ''} onchange="toggleCh(${b.id},${n})"><span>Chapter ${n}</span></label>`).join('')}</div>`;
+}
+function toggleCh(id, n){
+  const b = book(id);
+  b.read = b.read.includes(n) ? b.read.filter(x => x !== n) : [...b.read, n].sort((a, z) => a - z);
+  openPage('pg-book', bookPage(id));
+}
+
+/* =========================================================
+   POSTING FLOW (back photo, then selfie, then details)
+   ========================================================= */
+let D = null; // the post being drafted
+function startPost(bookId = null){
+  D = {step:'back', back:null, selfie:null, caption:'', bookId, chapters:[], showCh:false, tag:true};
+  openPage('pg-post', postPage(), 'col');
+}
+function setDraftPhoto(img){
+  if (D.step === 'back'){ D.back = img; D.step = 'selfie'; }
+  else { D.selfie = img; D.step = 'compose'; }
+  openPage('pg-post', postPage(), 'col');
+}
+function matchingClub(){ return D.bookId ? S.clubs.find(c => c.bookId === D.bookId && c.members.includes('me')) : null; }
+function postPage(){
+  const ready = D.back && D.selfie;
+  const bar = `<div class="pagebar"><button class="icon" onclick="closePage('pg-post')">${I.x}</button><b>New post</b>
+    <button class="pill-btn sm" ${ready ? '' : 'disabled'} onclick="publish()">Post</button></div>`;
+  if (D.step !== 'compose'){
+    const back = D.step === 'back';
+    return bar + `<div class="viewfinder">${D.back ? `<img class="thumb" src="${D.back}">` : ''}
+      <span class="step">Step ${back ? 1 : 2} of 2 · ${back ? 'Back camera' : 'Selfie camera'}</span>
+      <h2>${back ? 'Snap what you\'re reading' : 'Now flip it. Show your face!'}</h2>
+      <button class="shutter" aria-label="Take photo" onclick="pickPhoto('${back ? 'environment' : 'user'}', setDraftPhoto)"></button>
+      <button class="textbtn" onclick="setDraftPhoto(samplePhoto('${back ? 'book' : 'face'}'))">Use a sample photo</button></div>`;
+  }
+  const opts = S.books.filter(b => b.shelf).map(b => `<option value="${b.id}" ${D.bookId === b.id ? 'selected' : ''}>${esc(b.title)}</option>`).join('');
+  const b = D.bookId && book(D.bookId), mc = matchingClub();
+  return bar + `<div class="pad" style="overflow-y:auto;flex:1">
+    <div class="shot" style="border-radius:20px;overflow:hidden;width:70%;margin:0 auto 6px">
+      <img src="${D.back}"><img class="selfie" src="${D.selfie}" onclick="swapShot(this)"></div>
+    <p style="text-align:center"><button class="link" onclick="D.step='back';D.back=null;D.selfie=null;openPage('pg-post',postPage(),'col')">Retake photos</button></p>
+    <div class="field mt12"><textarea class="inp" placeholder="Caption" oninput="D.caption=this.value">${esc(D.caption)}</textarea></div>
+    <div class="field"><label>Book</label><select class="inp" onchange="D.bookId=+this.value||null;D.chapters=[];D.showCh=false;openPage('pg-post',postPage(),'col')">
+      <option value="">Select a book</option>${opts}</select></div>
+    ${b ? `<div><button class="bubble ${D.showCh ? 'on' : ''}" onclick="D.showCh=!D.showCh;openPage('pg-post',postPage(),'col')">${I.book} Chapters${D.chapters.length ? ` (${D.chapters.length})` : ''}</button>
+      ${mc ? `<button class="bubble ${D.tag ? 'on' : ''}" onclick="D.tag=!D.tag;openPage('pg-post',postPage(),'col')">${I.tag} Tag ${esc(mc.name)}</button>` : ''}</div>
+      ${D.showCh ? range(b.chapters).map(n => `<label class="chk"><input type="checkbox" ${D.chapters.includes(n) || b.read.includes(n) ? 'checked' : ''} ${b.read.includes(n) ? 'disabled' : ''} onchange="draftCh(${n})"><span>Chapter ${n}${b.read.includes(n) ? ' <span class="sub">(already read)</span>' : ''}</span></label>`).join('') : ''}` : ''}
+  </div>`;
+}
+function draftCh(n){ D.chapters = D.chapters.includes(n) ? D.chapters.filter(x => x !== n) : [...D.chapters, n].sort((a, z) => a - z); }
+function bumpStreak(){ if (!S.streakBumped){ S.streakBumped = true; S.user.streak++; toast(`Streak: ${S.user.streak} days`); } }
+function publish(){
+  if (!(D.back && D.selfie)) return;
+  const mc = matchingClub(), tagged = mc && D.tag;
+  const b = D.bookId && book(D.bookId);
+  if (b) D.chapters.forEach(n => { if (!b.read.includes(n)) b.read.push(n); }), b.read.sort((a, z) => a - z);
+  if (tagged) D.chapters.forEach(n => {
+    const r = mc.reads[n] = mc.reads[n] || [];
+    if (!r.includes('me')){ r.push('me'); mc.dates[n] = mc.dates[n] || fmt(new Date()); mc.photos.push({by:'me', ch:n, img:D.selfie}); }
+  });
+  S.posts.unshift({id:nextId(), by:'me', time:'Just now', back:D.back, selfie:D.selfie, caption:D.caption.trim(),
+    bookId:D.bookId, chapters:D.chapters, clubId:tagged ? mc.id : null, likes:0, liked:false});
+  S.user.photos.unshift(D.back);
+  closePage('pg-post'); closePage('pg-book');
+  setTab('feed'); toast('Posted!'); setTimeout(bumpStreak, 900);
+}
+
+/* =========================================================
+   BOOK CLUBS
+   ========================================================= */
+const myCount = c => Object.values(c.reads).filter(r => r.includes('me')).length;
+function renderClubs(){
+  return `<div class="top"><h1>Book Clubs</h1><button class="pill-btn" onclick="newClub()">${I.plus} New club</button></div>` +
+    (S.clubs.length ? S.clubs.map(clubCard).join('') : `<div class="empty">No clubs yet. Start one with friends!</div>`);
+}
+function clubCard(c){
+  const b = book(c.bookId), mine = myCount(c);
+  return `<div class="club-card" onclick="openClub(${c.id})">${cover(b, 54)}<div class="grow">
+    <b>${esc(c.name)}</b><span class="sub">${esc(b.title)} · Finish by ${fmtDate(c.finish)}</span>
+    <div class="row between mt8">${stack(c.members, 24)}<span class="sub">You: ${mine}/${b.chapters}</span></div>
+    <div class="bar"><div style="width:${mine / b.chapters * 100}%"></div></div></div></div>`;
+}
+
+let CUR = null; // current club id
+function openClub(id){
+  CUR = id; openPage('pg-club', clubPage(), 'col');
+  requestAnimationFrame(() => {
+    const car = $('#car'); if (!car) return;
+    sizeCarousel();
+    const c = club(id), firstOpen = range(book(c.bookId).chapters).find(n => !(c.reads[n] || []).includes('me')) || 1;
+    const card = car.querySelector(`[data-ch="${firstOpen}"]`);
+    if (card) car.scrollTop = card.offsetTop - car.clientHeight / 2 + card.offsetHeight / 2;
+    carFx();
+  });
+}
+function refreshClub(){
+  const car = $('#car'), keep = car ? car.scrollTop : 0;
+  openPage('pg-club', clubPage(), 'col');
+  requestAnimationFrame(() => { sizeCarousel(); $('#car').scrollTop = keep; carFx(); });
+}
+function clubPage(){
+  const c = club(CUR), b = book(c.bookId);
+  return `<div class="pagebar"><button class="icon" onclick="closePage('pg-club');render()">${I.back}</button>
+    <button class="title-btn" onclick="editClub()"><span>${esc(c.name)}</span>${I.down}</button>
+    <button onclick="openMembers()" aria-label="Members">${stack(c.members, 26)}</button></div>
+    <div class="club-info"><div><span class="sub">Finish by</span><b>${fmtDate(c.finish)}</b></div>
+      <div><span class="sub">Goal</span><b>${c.goal.count} ${c.goal.count === 1 ? c.goal.unit.toLowerCase().slice(0,-1) : c.goal.unit.toLowerCase()}, ${c.goal.freq.toLowerCase()}</b></div>
+      <button class="ghost-sm" onclick="openGallery()">${I.photo}Photos</button></div>
+    <div class="carousel" id="car" onscroll="carFx()"><div class="car-pad"></div>${range(b.chapters).map(n => chapCard(c, n)).join('')}<div class="car-pad"></div></div>`;
+}
+function chapCard(c, n){
+  const rd = c.reads[n] || [], mine = rd.includes('me'), frac = rd.length / c.members.length;
+  return `<div class="chap ${mine ? 'done' : ''}" data-ch="${n}">
+    <div class="row between"><b>Chapter ${n}${c.dates[n] ? ` <span class="sub">• ${c.dates[n]}</span>` : ''}</b>${rd.length ? stack(rd, 24) : ''}</div>
+    <div class="bar"><div style="width:${frac * 100}%"></div></div>
+    <div class="row between mt12"><span class="sub">${rd.length} of ${c.members.length} read</span>
+    ${mine ? `<span class="done-tag">${I.check} Read</span>` : `<button class="pill-btn sm" onclick="checkIn(${n})">${I.camera} Check in</button>`}</div></div>`;
+}
+/* Stacked carousel: center card is full size, others shrink and fade */
+function sizeCarousel(){
+  const car = $('#car'); if (!car) return;
+  const card = car.querySelector('.chap'); if (!card) return;
+  const h = Math.max(0, car.clientHeight / 2 - card.offsetHeight / 2);
+  car.querySelectorAll('.car-pad').forEach(p => p.style.height = h + 'px');
+}
+function carFx(){
+  const car = $('#car'); if (!car) return;
+  const mid = car.scrollTop + car.clientHeight / 2;
+  car.querySelectorAll('.chap').forEach(el => {
+    const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid) / (el.offsetHeight + 18);
+    el.style.transform = `scale(${1 - Math.min(d, 2.5) * 0.11})`;
+    el.style.opacity = 1 - Math.min(d, 2.5) * 0.3;
+  });
+}
+
+/* Check in: you must upload a photo of yourself reading */
+function checkIn(n){
+  openModal('md-check', `<h2>Check in: Chapter ${n}</h2>
+    <p class="sub" style="margin-bottom:16px">Upload a photo of yourself reading today. That's what counts the chapter as read.</p>
+    <div class="btns" style="flex-direction:column">
+      <button class="pill-btn" onclick="pickPhoto('user', img => finishCheckIn(${n}, img))">${I.camera} Take a selfie</button>
+      <button class="pill-btn ghost" onclick="finishCheckIn(${n}, samplePhoto('face'))">Use a sample photo</button></div>`);
+}
+function finishCheckIn(n, img){
+  closeModal('md-check');
+  const c = club(CUR), b = book(c.bookId);
+  const r = c.reads[n] = c.reads[n] || [];
+  if (!r.includes('me')) r.push('me');
+  c.dates[n] = c.dates[n] || fmt(new Date());
+  c.photos.push({by:'me', ch:n, img});
+  if (!b.read.includes(n)){ b.read.push(n); b.read.sort((a, z) => a - z); }
+  refreshClub(); bumpStreak();
+  setTimeout(() => openModal('md-share', `<h2>Chapter ${n} done!</h2>
+    <img src="${img}" style="width:50%;display:block;margin:0 auto 14px;border-radius:16px;aspect-ratio:4/5;object-fit:cover">
+    <p style="text-align:center;font-weight:600;margin-bottom:12px">Post to feed?</p>
+    <p class="sub" style="text-align:center;margin-bottom:14px">Either way, it counts and your club can see it.</p>
+    <div class="btns"><button class="pill-btn ghost" onclick="closeModal('md-share')">Keep in club</button>
+    <button class="pill-btn" onclick="shareCheckIn(${n})">Post to feed</button></div>`), 350);
+}
+function shareCheckIn(n){
+  const c = club(CUR), p = c.photos.filter(x => x.by === 'me' && x.ch === n).pop();
+  S.posts.unshift({id:nextId(), by:'me', time:'Just now', back:p.img, selfie:null, caption:'',
+    bookId:c.bookId, chapters:[n], clubId:c.id, likes:0, liked:false});
+  closeModal('md-share'); toast('Shared to your feed');
+}
+
+/* Club photos stay locked until you upload your own */
+function openGallery(){
+  const c = club(CUR), unlocked = c.photos.some(p => p.by === 'me');
+  openModal('md-gal', `<h2>Club photos</h2>` + (unlocked
+    ? `<div class="gallery">${c.photos.slice().reverse().map(p => `<figure><img src="${p.img}"><figcaption>${esc(person(p.by).name.split(' ')[0])} · Ch ${p.ch}</figcaption></figure>`).join('')}</div>`
+    : `<div class="locked"><div class="lk">${I.lock}</div><b>Upload a photo to see your club's photos</b>
+       <p class="sub mt6">${c.photos.length} photo${c.photos.length === 1 ? '' : 's'} waiting. Check in on a chapter to unlock them.</p></div>`));
+}
+
+/* Members window */
+function openMembers(){
+  const c = club(CUR), last = id => Math.max(0, ...Object.keys(c.reads).filter(k => c.reads[k].includes(id)).map(Number));
+  openModal('md-mem', `<h2>Members (${c.members.length})</h2>` +
+    c.members.map(id => `<div class="mem">${avatar(id, 40)}<div class="grow"><b>${esc(person(id).name)}${id === 'me' ? ' (You)' : ''}</b>
+      <span class="sub">${last(id) ? 'Read through Ch ' + last(id) : 'Not started'}</span></div>
+      ${id === 'me' ? '' : `<button class="icon" onclick="openChat('${id}')">${I.msg}</button>`}</div>`).join('') +
+    `<button class="pill-btn ghost mt12" style="width:100%;justify-content:center;padding:12px" onclick="pickFriends(club(CUR).members, ids => { club(CUR).members.push(...ids); openMembers(); refreshClub(); })">${I.plus} Add club members</button>`);
+}
+
+/* Friend picker (used by create, edit, and members) */
+let PK = null;
+function pickFriends(exclude, done){
+  PK = {exclude, done, sel:[], q:''};
+  openModal('md-pick', `<h2>Add friends</h2>
+    <div class="search" style="margin-bottom:8px">${I.search}<input placeholder="Search friends" oninput="PK.q=this.value;$('#pick-list').innerHTML=pickList()"></div>
+    <div id="pick-list">${pickList()}</div>
+    <div class="btns mt12"><button class="pill-btn" onclick="const p=PK;closeModal('md-pick');p.done(p.sel)">Done</button></div>`);
+}
+function pickList(){
+  const list = S.friends.filter(f => !PK.exclude.includes(f.id) && f.name.toLowerCase().includes(PK.q.toLowerCase()));
+  return list.length ? list.map(f => `<div class="pick-row ${PK.sel.includes(f.id) ? 'on' : ''}" onclick="togglePick('${f.id}')">${avatar(f.id, 36)}
+    <span class="grow">${esc(f.name)}</span><span class="box">${I.check}</span></div>`).join('') : `<div class="empty">No friends to add.</div>`;
+}
+function togglePick(id){ PK.sel = PK.sel.includes(id) ? PK.sel.filter(x => x !== id) : [...PK.sel, id]; $('#pick-list').innerHTML = pickList(); }
+
+/* Goal dropdowns */
+function goalSelects(g, prefix){
+  const max = g.unit === 'Chapters' ? 15 : 100;
+  if (g.count > max) g.count = max;
+  return `<div class="sel-row">
+    <select class="inp" onchange="${prefix}.unit=this.value;rerender${prefix}()">${['Chapters','Pages'].map(u => `<option ${g.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select>
+    <select class="inp" onchange="${prefix}.count=+this.value">${range(max).map(n => `<option ${g.count === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <select class="inp" onchange="${prefix}.freq=this.value">${['Daily','Weekly','Monthly'].map(f => `<option ${g.freq === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>`;
+}
+
+/* Edit club window */
+let ED = null, EDG = null;
+function editClub(){
+  const c = club(CUR);
+  ED = {name:c.name, members:[...c.members], finish:c.finish}; EDG = {...c.goal};
+  rerenderEDG();
+}
+function rerenderEDG(){
+  openModal('md-edit', `<h2>Edit club</h2>
+    <div class="field"><label>Club name</label><input class="inp" value="${esc(ED.name)}" oninput="ED.name=this.value"></div>
+    <div class="field"><label>Members</label>
+      ${ED.members.map(id => `<div class="mem">${avatar(id, 34)}<span class="grow">${esc(person(id).name)}${id === 'me' ? ' (You)' : ''}</span>
+        ${id === 'me' ? '' : `<button class="icon" style="color:var(--alert)" onclick="ED.members=ED.members.filter(x=>x!=='${id}');rerenderEDG()">${I.x}</button>`}</div>`).join('')}
+      <button class="link mt8" onclick="pickFriends(ED.members, ids => { ED.members.push(...ids); rerenderEDG(); })">+ Add members</button></div>
+    <div class="field"><label>Finish by</label><input type="date" class="inp" value="${ED.finish}" onchange="ED.finish=this.value"></div>
+    <div class="field"><label>Goal</label>${goalSelects(EDG, 'EDG')}</div>
+    <div class="btns"><button class="pill-btn ghost" onclick="closeModal('md-edit')">Cancel</button>
+      <button class="pill-btn" onclick="saveClub()">Save</button></div>`);
+}
+function saveClub(){
+  const c = club(CUR);
+  c.name = ED.name.trim() || c.name; c.members = ED.members; c.finish = ED.finish; c.goal = EDG;
+  closeModal('md-edit'); refreshClub(); toast('Club updated');
+}
+
+/* New club: book → friends → finish date → goal */
+let NC = null, NCG = null;
+function newClub(){ NC = {step:1, bookId:null, members:[], finish:isoIn(30), q:''}; NCG = {unit:'Chapters', count:1, freq:'Daily'}; rerenderNCG(); }
+function rerenderNCG(){
+  const titles = ['Pick a book','Add friends','Finish by','Daily goal'];
+  let body = '';
+  if (NC.step === 1) body = S.books.filter(b => b.shelf).map(b => `<div class="choice ${NC.bookId === b.id ? 'on' : ''}" onclick="NC.bookId=${b.id};rerenderNCG()">${cover(b, 36)}<div class="grow"><b>${esc(b.title)}</b><br><span class="sub">${esc(b.author)}</span></div></div>`).join('');
+  if (NC.step === 2) body = S.friends.map(f => `<div class="pick-row ${NC.members.includes(f.id) ? 'on' : ''}" onclick="NC.members=NC.members.includes('${f.id}')?NC.members.filter(x=>x!=='${f.id}'):[...NC.members,'${f.id}'];rerenderNCG()">${avatar(f.id, 36)}<span class="grow">${esc(f.name)}</span><span class="box">${I.check}</span></div>`).join('');
+  if (NC.step === 3) body = `<input type="date" class="inp" value="${NC.finish}" onchange="NC.finish=this.value">`;
+  if (NC.step === 4) body = goalSelects(NCG, 'NCG');
+  const canNext = NC.step !== 1 || NC.bookId;
+  openModal('md-new', `<span class="sub">Step ${NC.step} of 4</span><h2>${titles[NC.step - 1]}</h2>${body}
+    <div class="btns mt12">${NC.step > 1 ? `<button class="pill-btn ghost" onclick="NC.step--;rerenderNCG()">Back</button>` : ''}
+    ${NC.step < 4 ? `<button class="pill-btn" ${canNext ? '' : 'disabled'} onclick="NC.step++;rerenderNCG()">Next</button>`
+                  : `<button class="pill-btn" onclick="createClub()">Create club</button>`}</div>`);
+}
+function createClub(){
+  const b = book(NC.bookId);
+  const c = {id:nextId(), name:b.title + ' Club', bookId:b.id, members:['me', ...NC.members], finish:NC.finish, goal:NCG, reads:{}, dates:{}, photos:[]};
+  S.clubs.unshift(c); closeModal('md-new'); render(); openClub(c.id); toast('Club created');
+}
+
+/* =========================================================
+   MESSAGES
+   ========================================================= */
+let CHAT = null;
+const REPLIES = ['Haha yes!','No spoilers please','I\'m two chapters behind, catching up tonight','That part was so good','Want to read together at the library later?','Okay okay I\'ll check in tomorrow'];
+function openChat(id){ CHAT = id; closeModal('md-mem'); openPage('pg-chat', chatPage(), 'col'); scrollChat(); }
+function chatPage(){
+  const p = person(CHAT), msgs = S.chats[CHAT] || [];
+  return `<div class="pagebar" style="justify-content:flex-start;border-bottom:1px solid var(--line)"><button class="icon" onclick="closePage('pg-chat')">${I.back}</button>${avatar(CHAT, 34)}<b>${esc(p.name)}</b></div>
+    <div class="msgs" id="msgs">${msgs.length ? msgs.map(m => `<div class="msg ${m.from === 'me' ? 'me' : 'them'}">${esc(m.text)}</div>`).join('') : `<div class="empty">Say hi to ${esc(p.name.split(' ')[0])}!</div>`}</div>
+    <form class="composer" onsubmit="event.preventDefault();sendMsg()"><input class="inp" id="msgin" placeholder="Message" autocomplete="off"><button class="send">${I.send}</button></form>`;
+}
+function scrollChat(){ const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight; }
+function sendMsg(){
+  const t = $('#msgin').value.trim(); if (!t) return;
+  const who = CHAT; (S.chats[who] = S.chats[who] || []).push({from:'me', text:t});
+  openPage('pg-chat', chatPage(), 'col'); scrollChat(); $('#msgin').focus();
+  setTimeout(() => {
+    S.chats[who].push({from:who, text:REPLIES[Math.floor(Math.random() * REPLIES.length)]});
+    if (CHAT === who && $('#pg-chat')){ openPage('pg-chat', chatPage(), 'col'); scrollChat(); }
+  }, 1100);
+}
+
+/* =========================================================
+   PROFILE
+   ========================================================= */
+function renderProfile(){
+  const u = S.user, chapters = S.books.reduce((s, b) => s + b.read.length, 0), done = S.books.filter(b => b.shelf && b.read.length === b.chapters).length;
+  return `<div class="prof-h">${avatar('me', 68)}<div class="grow"><h2>${esc(u.name)}</h2><span class="sub">@${esc(u.handle)}</span></div>
+      <div class="streak">${I.flame}<b>${u.streak}</b></div><button class="icon" onclick="editProfile()" aria-label="Edit profile">${I.pencil}</button></div>
+    <p class="bio">${esc(u.bio)}</p>
+    <div class="stats"><div><b>${S.books.filter(b => b.shelf).length}</b><span class="sub">On shelf</span></div><div><b>${chapters}</b><span class="sub">Chapters</span></div><div><b>${done}</b><span class="sub">Finished</span></div></div>
+    <div class="favs"><div class="fav"><span class="sub">Favorite book</span><b>${esc(u.favBook)}</b></div>
+      <div class="fav"><span class="sub">Favorite quote</span><i>"${esc(u.quote)}"</i></div></div>
+    <div class="row between sec"><h3>Your Book Clubs</h3><button class="link" onclick="newClub()">+ New club</button></div>
+    ${S.clubs.map(clubCard).join('') || '<div class="empty">No clubs yet.</div>'}
+    <div class="row between sec"><h3>Reading photos</h3><button class="link" onclick="startPost()">+ Add photo</button></div>
+    <div class="grid">${u.photos.map(src => `<img src="${src}" alt="">`).join('')}</div>`;
+}
+let EP = null;
+function editProfile(){ const u = S.user; EP = {favBook:u.favBook, quote:u.quote, bio:u.bio, photos:[...u.photos]}; rerenderEP(); }
+function rerenderEP(){
+  openModal('md-prof', `<h2>Edit profile</h2>
+    <div class="field"><label>Bio</label><textarea class="inp" oninput="EP.bio=this.value">${esc(EP.bio)}</textarea></div>
+    <div class="field"><label>Favorite book</label><input class="inp" value="${esc(EP.favBook)}" oninput="EP.favBook=this.value"></div>
+    <div class="field"><label>Favorite quote</label><textarea class="inp" style="min-height:60px" oninput="EP.quote=this.value">${esc(EP.quote)}</textarea></div>
+    <div class="field"><label>Reading photos</label><div class="grid">
+      <button class="tile" onclick="pickPhoto('environment', img => { EP.photos.unshift(img); rerenderEP(); })">${I.plus}Add</button>
+      ${EP.photos.map((src, i) => `<div class="ph"><img src="${src}"><button class="x" onclick="EP.photos.splice(${i},1);rerenderEP()">${I.x}</button></div>`).join('')}</div></div>
+    <div class="btns"><button class="pill-btn ghost" onclick="closeModal('md-prof')">Cancel</button><button class="pill-btn" onclick="saveProfile()">Save</button></div>`);
+}
+function saveProfile(){ Object.assign(S.user, EP); closeModal('md-prof'); render(); toast('Profile saved'); }
+
+/* =========================================================
+   SIGN IN
+   ========================================================= */
+let signUp = false;
+function renderAuth(){
+  $('#auth').innerHTML = `<h1 class="logo">Book Club</h1><p class="tag-line">Read together. Prove it with a photo.</p>
+    <form onsubmit="event.preventDefault();enterApp()">
+      ${signUp ? `<div class="field"><input class="inp" id="au-name" placeholder="Your name"></div>` : ''}
+      <div class="field"><input class="inp" type="email" placeholder="Email" autocomplete="off"></div>
+      <div class="field"><input class="inp" type="password" placeholder="Password"></div>
+      <button class="pill-btn">${signUp ? 'Create account' : 'Sign in'}</button></form>
+    <p class="switch">${signUp ? 'Have an account?' : 'New here?'} <button class="link" onclick="signUp=!signUp;renderAuth()">${signUp ? 'Sign in' : 'Create one'}</button></p>
+    <p class="switch"><button class="link" onclick="enterApp()">Skip, just look around</button></p>`;
+}
+function enterApp(){
+  const n = $('#au-name'); if (n && n.value.trim()) S.user.name = n.value.trim();
+  $('#auth').classList.add('out'); render();
+}
+
+/* =========================================================
+   START
+   ========================================================= */
+function tick(){ const d = new Date(); $('#clock').textContent = d.getHours() % 12 || 12; $('#clock').textContent += ':' + String(d.getMinutes()).padStart(2, '0'); }
+seed(); buildNav(); render(); renderAuth(); tick(); setInterval(tick, 30000);
+window.addEventListener('resize', () => { sizeCarousel(); carFx(); });
+</script>
+</body>
+</html>
